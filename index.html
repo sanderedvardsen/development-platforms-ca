@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Platform - Home</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1>News Platform</h1>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="create-article.html" id="create-link" style="display: none;">Create Article</a>
+                <a href="login.html" id="login-link">Login</a>
+                <a href="register.html" id="register-link">Register</a>
+                <a href="#" id="logout-link" onclick="logout()" style="display: none;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h2>Latest News Articles</h2>
+        <div id="articles-list"></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        async function loadArticles() {
+            const { data: articles, error } = await supabaseClient
+                .from('articles')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            const articlesList = document.getElementById('articles-list');
+
+            if (error) {
+                articlesList.innerHTML = '<p>Error loading articles</p>';
+                return;
+            }
+
+            if (articles.length === 0) {
+                articlesList.innerHTML = '<p>No articles yet. Be the first to post!</p>';
+                return;
+            }
+
+            articlesList.innerHTML = articles.map(article => `
+                <div class="article-card">
+                    ${article.image_url ? `<img src="${article.image_url}" alt="${article.title}" class="article-image">` : ''}
+                    <h3>${article.title}</h3>
+                    <p class="category">${article.category}</p>
+                    <p class="author">By: ${article.author_email || 'Anonymous'}</p>
+                    <p class="body">${article.body}</p>
+                    <p class="date">${new Date(article.created_at).toLocaleDateString()}</p>
+                </div>
+            `).join('');
+        }
+
+        checkAuth();
+        loadArticles();
+    </script>
+</body>
+</html>

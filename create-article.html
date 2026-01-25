@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Article - News Platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1>News Platform</h1>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="create-article.html" id="create-link" style="display: none;">Create Article</a>
+                <a href="login.html" id="login-link">Login</a>
+                <a href="register.html" id="register-link">Register</a>
+                <a href="#" id="logout-link" onclick="logout()" style="display: none;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="form-container">
+            <h2>Create New Article</h2>
+            <div id="error-message" class="error-message"></div>
+            <div id="success-message" class="success-message"></div>
+            <form id="article-form">
+                <div class="form-group">
+                    <label for="title">Title:</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category:</label>
+                    <select id="category" required>
+                        <option value="">Select a category</option>
+                        <option value="Politics">Politics</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Business">Business</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="image_url">Image URL (optional):</label>
+                    <input type="url" id="image_url" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label for="body">Article Body:</label>
+                    <textarea id="body" rows="10" required></textarea>
+                </div>
+                <button type="submit" class="btn">Submit Article</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        async function init() {
+            const user = await checkAuth();
+            
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+        }
+
+        document.getElementById('article-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('title').value;
+            const category = document.getElementById('category').value;
+            const body = document.getElementById('body').value;
+            const image_url = document.getElementById('image_url').value;
+
+            const { data: { user } } = await supabaseClient.auth.getUser();
+
+            if (!user) {
+                showError('You must be logged in to create articles');
+                return;
+            }
+
+            const { data, error } = await supabaseClient
+                .from('articles')
+                .insert([
+                    {
+                        title: title,
+                        category: category,
+                        body: body,
+                        image_url: image_url || null,
+                        user_id: user.id,
+                        author_email: user.email
+                    }
+                ]);
+
+            if (error) {
+                showError('Error creating article: ' + error.message);
+            } else {
+                showSuccess('Article created successfully!');
+                document.getElementById('article-form').reset();
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
